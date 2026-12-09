@@ -44,6 +44,8 @@ PikSOn/
         ├── NetPanel.qml     # Panel de red y Bluetooth: el medallón
         ├── Calendar.qml     # Calendario con agenda de tareas
         ├── SettingsPanel.qml # Ajustes (la tuerca): gestión de pantallas
+        ├── Identify.qml     # Cuadro con el número y el nombre de cada monitor («Identificar»)
+        ├── Principal.qml    # Monitor principal: dónde van la barra y los paneles (singleton)
         ├── PowerMenu.qml    # Menú de apagado: bloquear, cerrar sesión, reiniciar y apagar
         ├── Dock.qml         # Dock lateral oculto: tarjeta con ventanas abiertas y bandeja
         └── scripts/
@@ -151,7 +153,19 @@ Todo queda registrado en `~/pikson-install.log`, con una lista de avisos al fina
 
 ### Paso 4. Lo que queda a mano
 
-Reiniciar; los **controladores de la GPU** si es un equipo real; ajustar los **monitores** desde la tuerca; y volver a iniciar sesión en Brave y Discord. Los datos personales (agenda, sesiones) no viajan con el repositorio.
+Reiniciar; los **controladores de la GPU** si es un equipo real (ver más abajo); ajustar los **monitores** desde la tuerca; y volver a iniciar sesión en Brave y Discord. Los datos personales (agenda, sesiones) no viajan con el repositorio.
+
+#### Controladores de la GPU (equipo real)
+
+Sin ellos, Hyprland puede abortar al arrancar y volver al `login:` en bucle. Se instalan a mano, según la tarjeta (`lspci -k | grep -EA3 'VGA|3D'`):
+
+| Tarjeta | Paquetes |
+|---|---|
+| **NVIDIA** (RTX y GTX 16 en adelante) | `nvidia-open nvidia-utils` (con el kernel `linux`) |
+| **AMD** | `mesa vulkan-radeon libva-mesa-driver` |
+| **Intel** | `mesa vulkan-intel intel-media-driver` |
+
+En NVIDIA, tras instalar, reinicia y comprueba `cat /sys/module/nvidia_drm/parameters/modeset`: debe dar `Y`. Si da `N`, hay que añadir `nvidia_drm.modeset=1` a los parámetros de arranque. Con **systemd-boot y una imagen unificada (UKI)** se hace en `/etc/kernel/cmdline` seguido de `sudo mkinitcpio -P`; los pasos de GRUB no sirven ahí. Prueba siempre con tu usuario, nunca con `root` (Hyprland se niega a arrancar como root).
 
 ### Cómo arranca el escritorio
 
@@ -227,7 +241,14 @@ El menú de apagado ofrece **Bloquear pantalla**, **Cerrar sesión**, **Reinicia
 
 ### Ajustes: gestión de pantallas
 
-La **tuerca** abre el panel de Pantallas: un esquema a escala de los monitores, y selectores de **resolución, frecuencia, escala y rotación**. Con dos o más monitores se pueden **arrastrar** para colocarlos. Todo cambio pasa por **Aplicar**, con una **cuenta atrás de 15 segundos** que revierte sola si no se confirma, como en Windows. «Conservar y guardar» escribe `~/.config/hypr/monitors.lua`.
+La **tuerca** abre el panel de Pantallas, pensado para **cualquier equipo**, con uno o varios monitores: un esquema a escala de todos ellos, con su **número y su nombre** (`DP-1`, `HDMI-A-1`...), y selectores de **resolución, frecuencia, escala y rotación**.
+
+- **Identificar:** muestra durante unos segundos, en cada monitor, un cuadro grande con su número, su nombre, su resolución y si es el principal. Sirve para saber cuál es cuál.
+- **Colocar junto a:** se elige el monitor de referencia y un lado (↑ ↓ ← →), y el seleccionado se pega exactamente a su borde, centrado y sin solapes. Es más fiable que arrastrar a ojo, aunque el arrastre con imán sigue disponible. Con rotación de 90° o 270° (un monitor vertical) las medidas se intercambian solas.
+- **Monitor principal:** el botón **★ Hacer principal** decide en qué monitor se dibujan la **barra y sus paneles**, y dónde empieza el foco. Se recuerda en `~/.local/share/pikson/principal`, que es propio de cada equipo y no viaja con el repositorio. No cambia en qué monitor se abren las ventanas nuevas.
+- **Comprobación:** tras aplicar, el panel lee lo que Hyprland puso de verdad y avisa si no coincide con lo pedido, por ejemplo la rotación.
+
+Todo cambio pasa por **Aplicar**, con una **cuenta atrás de 15 segundos** que revierte sola si no se confirma, como en Windows. «Conservar y guardar» escribe `~/.config/hypr/monitors.lua`.
 
 ### Thunar
 
@@ -262,21 +283,21 @@ El gestor de archivos (`Super + E`), con el mismo lenguaje visual que la barra: 
 
 **Hecho hasta ahora**
 
-Barra «solo texto» con workspaces en números romanos; chip de música siempre visible; paneles de música (con letra sincronizada y columna lateral), calendario con agenda, sonido, avisos, tiempo, red (medallón) y menú de apagado; cierre al pulsar fuera; tipografía única; **dock lateral en tarjeta flotante** (ventanas agrupadas por aplicación, bandeja del sistema, iconos monocromos y aparición a la altura del ratón); **tuerca de ajustes con el panel de Pantallas** (esquema a escala, resolución, frecuencia, escala, rotación, arrastre con imán, cuenta atrás de 15 s y guardado permanente en `monitors.lua`); **Thunar** con aspecto de la barra y visor de imágenes `imv`; **pantalla de bloqueo** con `hyprlock` (`Super + L` y botón de la barra); **`install.sh`** con portada, pasos con color y **selector de aplicaciones opcionales** (`--all`, `--minimal`, `--apps`), basado en la versión que ya se probó con éxito en una VM limpia.
+Barra «solo texto» con workspaces en números romanos; chip de música siempre visible; paneles de música (con letra sincronizada y columna lateral), calendario con agenda, sonido, avisos, tiempo, red (medallón) y menú de apagado; cierre al pulsar fuera; tipografía única; **dock lateral en tarjeta flotante** (ventanas agrupadas por aplicación, bandeja del sistema, iconos monocromos y aparición a la altura del ratón); **tuerca de ajustes con el panel de Pantallas** (esquema a escala, resolución, frecuencia, escala, rotación, arrastre con imán, cuenta atrás de 15 s y guardado permanente en `monitors.lua`, identificar monitores, «colocar junto a» y monitor principal, probados con **4 monitores** en un equipo real); **Thunar** con aspecto de la barra y visor de imágenes `imv`; **pantalla de bloqueo** con `hyprlock` (`Super + L` y botón de la barra); **`install.sh`** con portada, pasos con color y **selector de aplicaciones opcionales** (`--all`, `--minimal`, `--apps`), basado en la versión que ya se probó con éxito en una VM limpia; **PikSOn instalado y funcionando en un equipo real** (NVIDIA RTX 3060, systemd-boot).
 
 **Lo más inmediato: pasar a un equipo real**
 
 - [ ] **Probar el nuevo `install.sh` en una VM limpia** (portada, selector y los ocho pasos con `bash install.sh --vm`), que hasta ahora solo se ha probado con `--dry-run`
-- [ ] **`install.sh` v3**: controladores de la GPU, `multilib` (Steam, aparcado por ahora) e iconos de Thunar
+- [ ] **`install.sh` v3**: detectar la GPU (`lspci`) e instalar su controlador (NVIDIA con `modeset` y UKI/GRUB según el cargador), `multilib` (Steam, aparcado por ahora) e iconos de Thunar
 - [ ] Piezas del escritorio que aún no están y conviene añadir **antes de pasar a un equipo real**: capturas de pantalla (`grim` y `slurp`), portapapeles (`wl-clipboard`), agente de autenticación (polkit, por ejemplo `hyprpolkitagent`), fuente de emojis (`noto-fonts-emoji`) y decidir cómo se entra (TTY con `.zprofile` o un gestor gráfico)
 - [ ] **Preparar Windows para el arranque dual**: copia de seguridad, **clave de recuperación de BitLocker**, desactivar el «Inicio rápido», reducir la partición **desde Windows**, ajustar la hora (`timedatectl set-local-rtc 1`), GRUB con `os-prober` y, si se puede, **instalar en otro disco físico** para no tocar el arranque de Windows
-- [ ] En el equipo real: GPU (NVIDIA, AMD o Intel), sus **dos monitores** (3440×1440 a 165 Hz y uno vertical), Wi-Fi y Bluetooth, audio completo y Steam
+- [ ] En el equipo real: Wi-Fi y Bluetooth, audio completo y Steam; ajustar los **4 monitores** a su gusto y comprobar los 165 Hz
 - [ ] Probar la **pantalla de bloqueo** en el equipo real (sin `screencopy_mode`) y, si se desea, la **suspensión automática** tras un minuto bloqueada (con `hypridle`; aparcada por ahora)
 
 **Siguiente, por construir (en este orden)**
 
 - [ ] **Red + camino de la conexión**: conservar el medallón y añadir un esquema *Equipo → Router → Internet* con las IP, la velocidad y la latencia (con `ping`)
-- [ ] **Pantallas, siguientes fases**: 1) filtrar las **escalas válidas** para cada resolución (las que dan un tamaño lógico entero) en lugar de la lista fija; 2) **encender y apagar** monitores (los apagados no salen en `hyprctl monitors -j`; habrá que leer también `hyprctl monitors all -j`); 3) espejo y monitor principal
+- [ ] **Pantallas, siguientes fases**: 1) filtrar las **escalas válidas** para cada resolución (las que dan un tamaño lógico entero) en lugar de la lista fija; 2) **encender y apagar** monitores (los apagados no salen en `hyprctl monitors -j`; habrá que leer también `hyprctl monitors all -j`); 3) **espejo**; 4) **distribuciones guardadas** (perfiles por equipo o por conjunto de monitores); 5) opcionalmente, **dock y ventanas nuevas en el monitor principal** y una barra en cada pantalla
 - [ ] **Sección «Fondo de pantalla» en la tuerca**: añadir y cambiar el fondo sin tocar ficheros, con una rejilla de miniaturas de una carpeta, un botón «Añadir imagen…», aplicación al instante, vista previa a escala en el esquema del monitor y una opción para aplicarlo también a la pantalla de bloqueo. Hoy el fondo y el bloqueo leen el mismo fichero, `wallpaper.jpg`; las imágenes personales irían a `~/.local/share/pikson/`, fuera del repositorio. A decidir: la misma imagen o una por monitor, el ajuste (rellenar, ajustar o centrar), el oscurecimiento para el bloqueo, y la ruta del bloqueo, que hoy lleva el nombre de usuario
 - [ ] **Más secciones en la tuerca**: apariencia (tema), teclado, energía; y un resumen del sistema
 - [ ] **Descargador de vídeos** (idea): panel o app para descargar vídeos de internet con `yt-dlp` y `ffmpeg` (formatos, carpeta, cola de descargas), solo con contenido propio, libre o con permiso
