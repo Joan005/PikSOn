@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Effects
 
 PanelWindow {
+    screen: Principal.screen
     id: win
 
     // Ancho de la tarjeta y de la franja sensible del borde derecho.
