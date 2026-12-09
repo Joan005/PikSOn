@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 
 PanelWindow {
+    screen: Principal.screen
     id: root
 
     anchors {
@@ -235,6 +236,7 @@ PanelWindow {
     // capa invisible: recoge la pulsación fuera de los paneles y los cierra
     PanelWindow {
         id: catcher
+        screen: Principal.screen
         visible: root.anyOpen
         anchors {
             top: true

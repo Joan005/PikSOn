@@ -7,12 +7,12 @@ PopupWindow {
 
     signal closeRequested()
 
-    implicitWidth: 560
-    implicitHeight: 560
+    implicitWidth: 660
+    implicitHeight: 700
     color: "transparent"
 
-    readonly property real stageW: 524
-    readonly property real stageH: 190
+    readonly property real stageW: 624
+    readonly property real stageH: 250
 
     property var mons: []
     property int sel: 0
@@ -28,6 +28,8 @@ PopupWindow {
     property bool savePending: false
     property int countdown: 15
     property var prev: null
+    property int refIdx: -1
+    property var lastReq: null
 
     property real fx0: 0
     property real fy0: 0
@@ -152,7 +154,23 @@ PopupWindow {
         pendX = cur.x
         pendY = cur.y
         pendTr = cur.transform
+        ensureRef()
         recalcFrame()
+    }
+
+    function ensureRef() {
+        if (mons.length < 2) {
+            refIdx = -1
+            return
+        }
+        if (refIdx < 0 || refIdx >= mons.length || refIdx === sel)
+            refIdx = (sel === 0) ? 1 : 0
+    }
+
+    function isMain(i) {
+        if (i < 0 || i >= mons.length || !Principal.screen)
+            return false
+        return mons[i].name === Principal.screen.name
     }
 
     function pickMonitor(i) {
@@ -200,9 +218,19 @@ PopupWindow {
                 }
             }
         }
-        x = bestX
-        y = bestY
-        for (i = 0; i < mons.length; i++) {
+        pendX = Math.round(bestX)
+        pendY = Math.round(bestY)
+        fixOverlap()
+    }
+
+    // Si el monitor elegido pisa a otro, lo empuja fuera por el lado más corto.
+    function fixOverlap() {
+        if (!cur)
+            return
+        var d = dimsOf(sel)
+        var x = pendX
+        var y = pendY
+        for (var i = 0; i < mons.length; i++) {
             if (i === sel)
                 continue
             var p = mons[i]
@@ -218,6 +246,33 @@ PopupWindow {
         }
         pendX = Math.round(x)
         pendY = Math.round(y)
+    }
+
+    // Coloca el monitor elegido pegado a otro, por el lado indicado y centrado en ese borde.
+    function placeNear(side) {
+        if (!cur || refIdx < 0 || refIdx >= mons.length || refIdx === sel)
+            return
+        var d = dimsOf(sel)
+        var r = mons[refIdx]
+        var rd = dimsOf(refIdx)
+        var x = 0
+        var y = 0
+        if (side === "up") {
+            x = r.x + (rd.w - d.w) / 2
+            y = r.y - d.h
+        } else if (side === "down") {
+            x = r.x + (rd.w - d.w) / 2
+            y = r.y + rd.h
+        } else if (side === "left") {
+            x = r.x - d.w
+            y = r.y + (rd.h - d.h) / 2
+        } else {
+            x = r.x + rd.w
+            y = r.y + (rd.h - d.h) / 2
+        }
+        pendX = Math.round(x)
+        pendY = Math.round(y)
+        fixOverlap()
     }
 
     function gotList(text) {
@@ -263,6 +318,23 @@ PopupWindow {
             sel = 0
         syncSel()
         recalcFrame()
+        if (lastReq) {
+            var got = null
+            for (var k = 0; k < out.length; k++) {
+                if (out[k].name === lastReq.name)
+                    got = out[k]
+            }
+            if (got) {
+                var msg = []
+                if (got.transform !== lastReq.tr)
+                    msg.push("rotación " + (got.transform * 90) + "° (pedida " + (lastReq.tr * 90) + "°)")
+                if (got.x !== lastReq.x || got.y !== lastReq.y)
+                    msg.push("posición " + got.x + ", " + got.y + " (pedida " + lastReq.x + ", " + lastReq.y + ")")
+                if (msg.length > 0)
+                    status = "Hyprland ha aplicado: " + msg.join("; ")
+            }
+            lastReq = null
+        }
         if (savePending) {
             savePending = false
             saveFile()
@@ -287,6 +359,22 @@ PopupWindow {
         saveProc.running = true
     }
 
+    // Muestra durante unos segundos, sobre cada monitor real, su número y su nombre.
+    function identify() {
+        var list = []
+        for (var i = 0; i < mons.length; i++) {
+            var m = mons[i]
+            list.push({
+                name: m.name,
+                n: i + 1,
+                desc: m.desc,
+                main: isMain(i),
+                res: m.w + "×" + m.h + " @ " + Math.round(m.rate) + " Hz"
+            })
+        }
+        Identify.flash(list)
+    }
+
     function runSet(name, mode, pos, scale, tr) {
         setProc.command = ["sh", "-c", "$HOME/.config/quickshell/scripts/monitor-set.sh \"$0\" \"$1\" \"$2\" \"$3\" \"$4\"", name, mode, pos, String(scale), String(tr)]
         setProc.running = true
@@ -307,10 +395,12 @@ PopupWindow {
             tr: cur.transform
         }
         reverting = false
+        lastReq = { name: cur.name, x: pendX, y: pendY, tr: pendTr }
         runSet(cur.name, pendRes + "@" + pendRate, pendX + "x" + pendY, pendScale, pendTr)
     }
 
     function revertNow() {
+        lastReq = null
         if (!prev) {
             confirming = false
             return
@@ -437,23 +527,48 @@ PopupWindow {
             anchors.margins: 18
             spacing: 12
 
-            Column {
+            Item {
                 width: parent.width
-                spacing: 2
+                height: hdr.implicitHeight
 
-                Text {
-                    text: "Pantallas"
-                    color: Theme.accent
-                    font.family: Theme.fontUi
-                    font.pixelSize: 15
-                    font.bold: true
+                Column {
+                    id: hdr
+                    anchors.left: parent.left
+                    spacing: 2
+
+                    Text {
+                        text: "Pantallas"
+                        color: Theme.accent
+                        font.family: Theme.fontUi
+                        font.pixelSize: 15
+                        font.bold: true
+                    }
+
+                    Text {
+                        text: panel.mons.length > 1 ? "Elija una pantalla. Arrástrelas o use «Colocar junto a»." : "Elija una pantalla para cambiar su configuración."
+                        color: Theme.fgMuted
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
                 }
 
-                Text {
-                    text: panel.mons.length > 1 ? "Seleccione una pantalla para cambiar su configuración. Arrástrelas para reorganizarlas." : "Seleccione una pantalla para cambiar su configuración."
-                    color: Theme.fgMuted
-                    font.family: Theme.fontUi
-                    font.pixelSize: 11
+                Row {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+                    visible: panel.mons.length > 0
+
+                    Pill {
+                        visible: panel.cur !== null
+                        label: panel.isMain(panel.sel) ? "★ Es el principal" : "★ Hacer principal"
+                        active: panel.isMain(panel.sel)
+                        onClicked: if (!panel.isMain(panel.sel)) Principal.setMain(panel.cur.name)
+                    }
+
+                    Pill {
+                        label: "Identificar"
+                        onClicked: panel.identify()
+                    }
                 }
             }
 
@@ -493,13 +608,38 @@ PopupWindow {
                         border.width: mon.index === panel.sel ? 2 : 1
                         z: mon.index === panel.sel ? 2 : 1
 
-                        Text {
+                        Column {
                             anchors.centerIn: parent
-                            text: String(mon.index + 1)
-                            color: Theme.fg
+                            spacing: 0
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: String(mon.index + 1)
+                                color: Theme.fg
+                                font.family: Theme.fontUi
+                                font.pixelSize: 16
+                                font.bold: true
+                            }
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                visible: mon.width > 64
+                                text: mon.modelData.name
+                                color: Theme.fgMuted
+                                font.family: Theme.fontUi
+                                font.pixelSize: 9
+                            }
+                        }
+
+                        Text {
+                            visible: panel.isMain(mon.index)
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.margins: 3
+                            text: "★"
+                            color: Theme.accent
                             font.family: Theme.fontUi
-                            font.pixelSize: 16
-                            font.bold: true
+                            font.pixelSize: 12
                         }
 
                         MouseArea {
@@ -529,10 +669,65 @@ PopupWindow {
                 width: parent.width
                 visible: panel.cur !== null
                 elide: Text.ElideRight
-                text: panel.cur ? (String(panel.sel + 1) + " · " + panel.cur.desc + " · " + panel.cur.name + " · " + panel.cur.w + "×" + panel.cur.h + " @ " + panel.cur.rate.toFixed(0) + " Hz · posición " + panel.pendX + ", " + panel.pendY) : ""
+                text: panel.cur ? (String(panel.sel + 1) + " · " + panel.cur.desc + " · " + panel.cur.name + " · " + panel.cur.w + "×" + panel.cur.h + " @ " + panel.cur.rate.toFixed(0) + " Hz · posición " + panel.pendX + ", " + panel.pendY + (panel.isMain(panel.sel) ? " · ★ principal" : "")) : ""
                 color: Theme.fg
                 font.family: Theme.fontUi
                 font.pixelSize: 11
+            }
+
+            Row {
+                spacing: 8
+                visible: panel.cur !== null && panel.mons.length > 1
+
+                Text {
+                    height: 26
+                    verticalAlignment: Text.AlignVCenter
+                    text: "Colocar junto a"
+                    color: Theme.fgMuted
+                    font.family: Theme.fontUi
+                    font.pixelSize: 11
+                }
+
+                Repeater {
+                    model: panel.mons.length
+
+                    delegate: Pill {
+                        required property int index
+                        visible: index !== panel.sel
+                        label: String(index + 1)
+                        active: panel.refIdx === index
+                        onClicked: panel.refIdx = index
+                    }
+                }
+
+                Text {
+                    height: 26
+                    verticalAlignment: Text.AlignVCenter
+                    text: "·"
+                    color: Theme.fgMuted
+                    font.family: Theme.fontUi
+                    font.pixelSize: 11
+                }
+
+                Pill {
+                    label: "↑ Arriba"
+                    onClicked: panel.placeNear("up")
+                }
+
+                Pill {
+                    label: "↓ Abajo"
+                    onClicked: panel.placeNear("down")
+                }
+
+                Pill {
+                    label: "← Izquierda"
+                    onClicked: panel.placeNear("left")
+                }
+
+                Pill {
+                    label: "→ Derecha"
+                    onClicked: panel.placeNear("right")
+                }
             }
 
             Row {
