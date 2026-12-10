@@ -29,8 +29,9 @@ PikSOn/
     └── quickshell/
         ├── shell.qml        # Punto de entrada
         ├── Theme.qml        # Tema: colores, tamaños y fuentes (singleton)
-        ├── Wallpaper.qml    # Fondo de pantalla
-        ├── wallpaper.jpg    # Imagen del fondo
+        ├── Wallpaper.qml    # Fondo de pantalla: una ventana por monitor
+        ├── Wallpapers.qml   # Fondos por monitor: lista de imágenes y elección de cada pantalla (singleton)
+        ├── wallpaper.jpg    # Imagen del fondo por defecto
         ├── Bar.qml          # Barra superior y cerebro de los paneles
         ├── Player.qml       # Chip de música (siempre visible; cualquier reproductor MPRIS)
         ├── PlayerPanel.qml  # Panel del reproductor: carátula, progreso, controles y letra
@@ -44,7 +45,7 @@ PikSOn/
         ├── WeatherPanel.qml # Panel del tiempo
         ├── NetPanel.qml     # Panel de red y Bluetooth: el medallón
         ├── Calendar.qml     # Calendario con agenda de tareas
-        ├── SettingsPanel.qml # Ajustes (la tuerca): gestión de pantallas
+        ├── SettingsPanel.qml # Ajustes (la tuerca): pestañas de Pantallas y de Fondos
         ├── Identify.qml     # Cuadro con el número y el nombre de cada monitor («Identificar»)
         ├── Principal.qml    # Monitor principal: dónde van la barra, los paneles y el dock (singleton)
         ├── PowerMenu.qml    # Menú de apagado: bloquear, cerrar sesión, reiniciar y apagar
@@ -68,11 +69,11 @@ PikSOn/
 | `.config/hypr/` | Configuración de Hyprland (monitor, atajos, bordes y cursor) y pantalla de bloqueo |
 | `.config/kitty/` | Configuración del terminal |
 | `.config/spotify-launcher.conf` | Spotify con Wayland nativo, para que no se vea pixelado |
-| `.config/quickshell/` | Tema, barra, paneles, ajustes, dock lateral, fondo y scripts de apoyo |
+| `.config/quickshell/` | Tema, barra, paneles, ajustes, dock lateral, fondos y scripts de apoyo |
 
 > 💡 Las carpetas de `.config/` replican la ruta que tendrían en `~/.config`.
 
-> ⚠️ **`~/.config/hypr/monitors.lua` no está en el repositorio, a propósito:** lo genera el panel de Pantallas y es propio de cada equipo. De la carpeta de GTK solo se guardan `settings.ini` y `gtk.css`.
+> ⚠️ **`~/.config/hypr/monitors.lua` no está en el repositorio, a propósito:** lo genera el panel de Pantallas y es propio de cada equipo. Tampoco viajan `~/.local/share/pikson/` (agenda, monitor principal y fondos elegidos) ni las imágenes de `~/Pictures/Fondos`. De la carpeta de GTK solo se guardan `settings.ini` y `gtk.css`.
 
 ---
 
@@ -155,7 +156,7 @@ Todo queda registrado en `~/pikson-install.log`, con una lista de avisos al fina
 
 ### Paso 4. Lo que queda a mano
 
-Reiniciar; los **controladores de la GPU** si es un equipo real (ver más abajo); ajustar los **monitores** desde la tuerca; y volver a iniciar sesión en Brave y Discord. Los datos personales (agenda, sesiones) no viajan con el repositorio.
+Reiniciar; los **controladores de la GPU** si es un equipo real (ver más abajo); ajustar los **monitores** y los **fondos** desde la tuerca; y volver a iniciar sesión en Brave y Discord. Los datos personales (agenda, sesiones) no viajan con el repositorio.
 
 #### Controladores de la GPU (equipo real)
 
@@ -183,16 +184,17 @@ Se entra por el **TTY1** con usuario y contraseña; el `~/.zprofile` lanza `star
 | Pieza | Qué hace |
 |---|---|
 | **Hyprland** | El compositor (gestor de ventanas en mosaico), configurado en Lua |
-| **Quickshell** | Construye la barra, los paneles y el dock con QML |
+| **Quickshell** | Construye la barra, los paneles, el dock y el fondo con QML |
 | **hyprlock** | Pantalla de bloqueo con el mismo tema |
 | **kitty** + **zsh** + **starship** | Terminal, shell y prompt |
 | **Thunar** | Gestor de archivos, vestido como una extensión de la barra |
 | **Brave**, **Discord**, **imv** | Navegador, chat y visor de imágenes |
+| **Spotify** y **Steam** | Música y juegos (con su atajo propio) |
 | **PipeWire** y **NetworkManager** | Sonido y red |
 
 **La estética** se llama *Pergamino nocturno*: fondo `#34261b`, texto `#f6ebcf`, acento dorado `#e2b564`. Todo el escritorio usa **JetBrains Mono Nerd Font**. El tema vive en un solo fichero (`Theme.qml`) y se repite, adaptado, en kitty, en los bordes de Hyprland, en Thunar y en la pantalla de bloqueo.
 
-> Se desarrolla y prueba en **VirtualBox**. El salto a un equipo real (arranque dual con Windows) está en marcha; ver [Pendiente](#pendiente).
+> Se desarrolló y probó en **VirtualBox**, y ya funciona en un **equipo real** (NVIDIA RTX 3060, cuatro monitores, arranque dual con Windows 11); ver [Pendiente](#pendiente).
 
 ---
 
@@ -245,7 +247,7 @@ El menú de apagado ofrece **Bloquear pantalla**, **Cerrar sesión**, **Reinicia
 
 ### Ajustes: gestión de pantallas
 
-La **tuerca** abre el panel de Pantallas, pensado para **cualquier equipo**, con uno o varios monitores: un esquema a escala de todos ellos, con su **número y su nombre** (`DP-1`, `HDMI-A-1`...), y selectores de **resolución, frecuencia, escala y rotación**.
+La **tuerca** abre el panel de ajustes, que tiene dos pestañas: **Pantallas** y **Fondos**. La de Pantallas está pensada para **cualquier equipo**, con uno o varios monitores: un esquema a escala de todos ellos, con su **número y su nombre** (`DP-1`, `HDMI-A-1`...), y selectores de **resolución, frecuencia, escala y rotación**.
 
 - **Identificar:** muestra durante unos segundos, en cada monitor, un cuadro grande con su número, su nombre, su resolución y si es el principal. Sirve para saber cuál es cuál.
 - **Colocar junto a:** se elige el monitor de referencia y un lado (↑ ↓ ← →), y el seleccionado se pega exactamente a su borde, centrado y sin solapes. Es más fiable que arrastrar a ojo, aunque el arrastre con imán sigue disponible. Con rotación de 90° o 270° (un monitor vertical) las medidas se intercambian solas.
@@ -253,6 +255,24 @@ La **tuerca** abre el panel de Pantallas, pensado para **cualquier equipo**, con
 - **Comprobación:** tras aplicar, el panel lee lo que Hyprland puso de verdad y avisa si no coincide con lo pedido, por ejemplo la rotación.
 
 Todo cambio pasa por **Aplicar**, con una **cuenta atrás de 15 segundos** que revierte sola si no se confirma, como en Windows. «Conservar y guardar» escribe `~/.config/hypr/monitors.lua`.
+
+### Ajustes: fondos de pantalla por monitor
+
+La pestaña **Fondos** de la tuerca deja elegir una imagen distinta para **cada monitor**. El fondo se dibuja en todas las pantallas, con una ventana por monitor. Las imágenes se toman de `~/Pictures/Fondos` (formatos jpg, png y webp): se elige el monitor, se pulsa una miniatura y el fondo cambia. «Predeterminado» devuelve el fondo del repositorio (`wallpaper.jpg`) y «Actualizar lista» vuelve a leer la carpeta. La elección se guarda por nombre de monitor en `~/.local/share/pikson/fondos`, propio de cada equipo. Hyprland ya no dibuja su fondo ni su logo por defecto ni el texto gracioso de abajo (`misc` en `hyprland.lua`).
+
+### Juegos y Steam
+
+Steam se abre con `Super + Shift + S`. Para que no se vea pixelado con la escala de los monitores (Steam usa XWayland), el atajo lo lanza con `-forcedesktopscaling 1.25` y `hyprland.lua` lleva `xwayland = { force_zero_scaling = true }`; si cambia la escala de sus monitores, hay que ajustar ese valor. Para que funcione hacen falta el repositorio `multilib` y el controlador de 32 bits de la GPU (`lib32-nvidia-utils` en NVIDIA).
+
+- **Proton:** con juegos como Overwatch 2, la mejor opción es **Proton Experimental**. Con *GE-Proton 11-17* hubo diez minutos de pantalla negra, tirones y más de 11 GB de RAM.
+- **Overwatch 2** (Steam → Propiedades → Opciones de lanzamiento), en el monitor central de 165 Hz:
+
+  ```
+  MANGOHUD=1 gamescope -W 1920 -H 1080 -r 165 -f --force-grab-cursor -- gamemoderun %command%
+  ```
+
+  `gamescope` arregla el ratón (sin él no detectaba los clics) y los bordes negros alrededor del juego; `gamemoderun` y `MANGOHUD` son opcionales. Paquetes: `gamescope gamemode lib32-gamemode mangohud lib32-mangohud`.
+- Los juegos se guardan en `~/.local/share/Steam/steamapps/`.
 
 ### Thunar
 
@@ -270,7 +290,10 @@ El gestor de archivos (`Super + E`), con el mismo lenguaje visual que la barra: 
 | `Super + B` | Brave |
 | `Super + D` | Discord |
 | `Super + S` | Spotify |
+| `Super + Shift + S` | Steam |
 | `Super + L` | Bloquear la pantalla |
+| `Super + F` | Pantalla completa (la ventana activa) |
+| `Super + V` | Alternar la ventana entre mosaico y flotante (la flotante se mueve y redimensiona libremente) |
 | `Super + Retroceso` | Cerrar la ventana activa |
 | `Super + ←` `→` `↑` `↓` | Mover el foco entre ventanas |
 | `Super + 1…5` | Ir al escritorio 1…5 |
@@ -283,6 +306,8 @@ El gestor de archivos (`Super + E`), con el mismo lenguaje visual que la barra: 
 
 > 💡 **Para mover una ventana de escritorio hay dos formas:** con el teclado, `Super + Shift` y el número del escritorio; o con el ratón, manteniendo `Super` y el clic izquierdo sobre la ventana y **girando la rueda**: la ventana va agarrada y llega contigo al escritorio que elijas.
 
+> 💡 **`hyprctl dispatch` solo acepta Lua** en este Hyprland. Una orden antigua como `hyprctl dispatch workspace 2` da un error de sintaxis; la forma buena es `hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'`. Lo mismo vale para cualquier script que llame a `hyprctl dispatch`.
+
 ---
 
 <a id="pendiente"></a>
@@ -290,22 +315,26 @@ El gestor de archivos (`Super + E`), con el mismo lenguaje visual que la barra: 
 
 **Hecho hasta ahora**
 
-Barra «solo texto» con workspaces en números romanos; chip de música siempre visible; paneles de música (con letra sincronizada y columna lateral), calendario con agenda, sonido, avisos, tiempo, red (medallón) y menú de apagado; cierre al pulsar fuera; tipografía única; **dock lateral en tarjeta flotante** (ventanas agrupadas por aplicación, bandeja del sistema, iconos monocromos y aparición a la altura del ratón); **tuerca de ajustes con el panel de Pantallas** (esquema a escala, resolución, frecuencia, escala, rotación, arrastre con imán, cuenta atrás de 15 s y guardado permanente en `monitors.lua`, identificar monitores, «colocar junto a» y monitor principal, probados con **4 monitores** en un equipo real); **Thunar** con aspecto de la barra y visor de imágenes `imv`; **pantalla de bloqueo** con `hyprlock` (`Super + L` y botón de la barra); **barra y dock en el monitor principal**; **Spotify** (`Super + S`) con Wayland nativo, nítido en pantallas con escala; **`install.sh`** con portada, pasos con color y **selector de aplicaciones opcionales** (`--all`, `--minimal`, `--apps`), basado en la versión que ya se probó con éxito en una VM limpia; **PikSOn instalado y funcionando en un equipo real** (NVIDIA RTX 3060, systemd-boot).
+Barra «solo texto» con workspaces en números romanos; chip de música siempre visible; paneles de música (con letra sincronizada y columna lateral), calendario con agenda, sonido, avisos, tiempo, red (medallón) y menú de apagado; cierre al pulsar fuera; tipografía única; **dock lateral en tarjeta flotante** (ventanas agrupadas por aplicación, bandeja del sistema, iconos monocromos y aparición a la altura del ratón); **tuerca de ajustes con el panel de Pantallas** (esquema a escala, resolución, frecuencia, escala, rotación, arrastre con imán, cuenta atrás de 15 s y guardado permanente en `monitors.lua`, identificar monitores, «colocar junto a» y monitor principal, probados con **4 monitores** en un equipo real); **fondos de pantalla por monitor** desde la pestaña Fondos, sin el fondo ni el logo por defecto de Hyprland; **Thunar** con aspecto de la barra y visor de imágenes `imv`; **pantalla de bloqueo** con `hyprlock` (`Super + L` y botón de la barra); **barra y dock en el monitor principal**; **Spotify** (`Super + S`) con Wayland nativo, nítido en pantallas con escala; **Steam** (`Super + Shift + S`) nítido con `force_zero_scaling`, y **Overwatch 2** funcionando con `gamescope` y Proton Experimental; **`Super + F`** para la pantalla completa; **`install.sh`** con portada, pasos con color y **selector de aplicaciones opcionales** (`--all`, `--minimal`, `--apps`), basado en la versión que ya se probó con éxito en una VM limpia; **PikSOn instalado y funcionando en un equipo real** (NVIDIA RTX 3060, systemd-boot, arranque seguro con `sbctl` y Windows 11 en arranque dual).
 
 **Lo más inmediato: pasar a un equipo real**
 
 - [ ] **Probar el nuevo `install.sh` en una VM limpia** (portada, selector y los ocho pasos con `bash install.sh --vm`), que hasta ahora solo se ha probado con `--dry-run`
-- [ ] **`install.sh` v3**: detectar la GPU (`lspci`) e instalar su controlador (NVIDIA con `modeset` y UKI/GRUB según el cargador), `multilib` y **Steam** (instalando antes el controlador de 32 bits `lib32-` de la GPU detectada, porque con `--noconfirm` pacman elegiría uno cualquiera), **Stream Deck** y los iconos de Thunar. Norma: toda aplicación nueva se añade a `pkglist.txt` (o `aur-pkglist.txt`) **y** a `opcionales.txt`, para que el instalador la descargue sola y el selector pueda quitarla
-- [ ] Piezas del escritorio que aún no están y conviene añadir **antes de pasar a un equipo real**: capturas de pantalla (`grim` y `slurp`), portapapeles (`wl-clipboard`), agente de autenticación (polkit, por ejemplo `hyprpolkitagent`), fuente de emojis (`noto-fonts-emoji`) y decidir cómo se entra (TTY con `.zprofile` o un gestor gráfico)
-- [ ] **Preparar Windows para el arranque dual**: copia de seguridad, **clave de recuperación de BitLocker**, desactivar el «Inicio rápido», reducir la partición **desde Windows**, ajustar la hora (`timedatectl set-local-rtc 1`), GRUB con `os-prober` y, si se puede, **instalar en otro disco físico** para no tocar el arranque de Windows
-- [ ] En el equipo real: Wi-Fi y Bluetooth, audio completo y Steam; ajustar los **4 monitores** a su gusto y comprobar los 165 Hz
+- [ ] **`install.sh` v3**: detectar la GPU (`lspci`) e instalar su controlador (NVIDIA con `modeset` y UKI/GRUB según el cargador), `multilib` y **Steam** (instalando antes el controlador de 32 bits `lib32-` de la GPU detectada, porque con `--noconfirm` pacman elegiría uno cualquiera), `gamescope`, `gamemode` y `mangohud` con sus `lib32-`, **Stream Deck** y los iconos de Thunar. Norma: toda aplicación nueva (Steam, Spotify y demás) se añade a `pkglist.txt` (o `aur-pkglist.txt`) **y** a `opcionales.txt`, para que el instalador la descargue sola y el selector pueda quitarla
+- [ ] Piezas del escritorio que aún no están y conviene añadir **antes de pasar a un equipo real**: capturas de pantalla (`grim` y `slurp`), portapapeles (`wl-clipboard`), agente de autenticación (polkit, por ejemplo `hyprpolkitagent`) y decidir cómo se entra (TTY con `.zprofile` o un gestor gráfico)
+- [ ] **Emojis:** revisar qué paquete de fuentes de emojis hay (`fc-list | grep -i emoji`) y, si falta, instalar `noto-fonts-emoji` y añadirlo a `pkglist.txt`. Hoy, por ejemplo, las listas de Spotify con emojis no se ven; si tras instalarlo siguen sin verse, hará falta una regla de `fontconfig`
+- [ ] **Documentar en este manual el arranque seguro (Secure Boot) con `sbctl`**, tal como se hizo en el equipo real (MSI con systemd-boot y UKI): crear las claves, firmar los tres ficheros EFI, entrar en modo «Setup» de la BIOS y registrar las claves con `enroll-keys -m` (con las de Microsoft, para que Windows siga arrancando), y la copia de la clave de BitLocker
+- [ ] **Preparar Windows para el arranque dual** (hecho en el equipo real; falta documentarlo): copia de seguridad, **clave de recuperación de BitLocker**, desactivar el «Inicio rápido», reducir la partición **desde Windows**, ajustar la hora (`timedatectl set-local-rtc 1`), GRUB con `os-prober` y, si se puede, **instalar en otro disco físico** para no tocar el arranque de Windows
+- [ ] En el equipo real: Wi-Fi y Bluetooth, audio completo y comprobar los **165 Hz** del monitor central
 - [ ] Probar la **pantalla de bloqueo** en el equipo real (sin `screencopy_mode`) y, si se desea, la **suspensión automática** tras un minuto bloqueada (con `hypridle`; aparcada por ahora)
 
 **Siguiente, por construir (en este orden)**
 
+- [ ] **Barra y dock en todos los monitores, y escritorios propios por pantalla:** la barra y el dock hoy solo salen en el monitor principal. Habría que dibujarlos en cada pantalla y dar a **cada monitor sus propios 5 escritorios** (por ejemplo con el plugin `split-monitor-workspaces` o con reglas de escritorio por monitor; serían 20 en total con cuatro pantallas), de modo que cada escritorio pertenezca a un monitor
 - [ ] **Red + camino de la conexión**: conservar el medallón y añadir un esquema *Equipo → Router → Internet* con las IP, la velocidad y la latencia (con `ping`)
-- [ ] **Pantallas, siguientes fases**: 1) filtrar las **escalas válidas** para cada resolución (las que dan un tamaño lógico entero) en lugar de la lista fija; 2) **encender y apagar** monitores (los apagados no salen en `hyprctl monitors -j`; habrá que leer también `hyprctl monitors all -j`); 3) **espejo**; 4) **distribuciones guardadas** (perfiles por equipo o por conjunto de monitores); 5) opcionalmente, que las **ventanas nuevas se abran en el monitor principal** y una barra en cada pantalla
-- [ ] **Sección «Fondo de pantalla» en la tuerca**: añadir y cambiar el fondo sin tocar ficheros, con una rejilla de miniaturas de una carpeta, un botón «Añadir imagen…», aplicación al instante, vista previa a escala en el esquema del monitor y una opción para aplicarlo también a la pantalla de bloqueo. Hoy el fondo y el bloqueo leen el mismo fichero, `wallpaper.jpg`; las imágenes personales irían a `~/.local/share/pikson/`, fuera del repositorio. Debe permitir **elegir qué imagen lleva cada monitor**: hoy el fondo solo se ve en una de las cuatro pantallas, así que hay que dibujarlo en todas, con una ventana por monitor, y recordar la elección por nombre de monitor (`DP-1`, `HDMI-A-1`...) en un fichero propio de cada equipo. A decidir: el ajuste (rellenar, ajustar o centrar), el oscurecimiento para el bloqueo, y la ruta del bloqueo, que hoy lleva el nombre de usuario
+- [ ] **Pantallas, siguientes fases**: 1) filtrar las **escalas válidas** para cada resolución (las que dan un tamaño lógico entero) en lugar de la lista fija; 2) **encender y apagar** monitores (los apagados no salen en `hyprctl monitors -j`; habrá que leer también `hyprctl monitors all -j`); 3) **espejo**; 4) **distribuciones guardadas** (perfiles por equipo o por conjunto de monitores); 5) opcionalmente, que las **ventanas nuevas se abran en el monitor principal**
+- [ ] **Fondos, lo que falta:** un botón «Añadir imagen…» para copiar una imagen a `~/Pictures/Fondos` sin tocar ficheros, vista previa a escala en el esquema de cada monitor y una opción para aplicar también el fondo a la **pantalla de bloqueo** (hoy `hyprlock` y el fondo por defecto leen `wallpaper.jpg`, y la ruta del bloqueo lleva el nombre de usuario). A decidir: el ajuste de la imagen (rellenar, ajustar o centrar) y el oscurecimiento para el bloqueo
+- [ ] **Minimizar ventanas** (aparcado): Hyprland no tiene minimizar de verdad. Se probó esconder la ventana en un escritorio oculto (`special:minimizadas`) con `hl.dsp.window.move({ workspace = "special:minimizadas", follow = false })` y recuperarla con un clic en su fila del dock, pero **la recuperación desde el dock no funcionó** (el clic no llegaba a lanzar el script) y se retiró todo. Para retomarlo: primero comprobar que el clic del dock llega al código, y usar siempre órdenes en Lua con `hyprctl dispatch`
 - [ ] **Más secciones en la tuerca**: apariencia (tema), teclado, energía; y un resumen del sistema
 - [ ] **Descargador de vídeos** (idea): panel o app para descargar vídeos de internet con `yt-dlp` y `ffmpeg` (formatos, carpeta, cola de descargas), solo con contenido propio, libre o con permiso
 - [ ] **Batería** (en hardware real, si es un portátil)
@@ -315,7 +344,7 @@ Barra «solo texto» con workspaces en números romanos; chip de música siempre
 - [ ] **Sonido, más control:** 1) **elegir la entrada de audio** (micrófono) desde el panel, como ya se elige la salida; 2) **editar los nombres** de los dispositivos de entrada y salida (apodos propios; se guardarían como reglas de WirePlumber en `~/.config/wireplumber/wireplumber.conf.d/`, propias de cada equipo)
 - [ ] **Sensibilidad del ratón:** apartado en la tuerca con la velocidad del puntero y el perfil de aceleración (plano o adaptativo), que se aplica en caliente con `hyprctl` y se guarda en la sección `input` de la configuración de Hyprland
 - [ ] **Stream Deck:** instalar el software para usarlo en Linux (por ejemplo `streamcontroller` o `streamdeck-ui`, del AUR), con la regla `udev` para no pedir permisos de root, y decidir si entra como opcional del instalador
-- [ ] **Steam:** activar `multilib`, instalar `steam` y los controladores de 32 bits de la GPU; entra como opcional en `opcionales.txt` y solo en `--real`, junto con el `install.sh` v3
+- [ ] **Ratón Logitech G305 y micrófono Blue:** configurar el ratón con `piper` y `libratbag` (servicio `ratbagd`) y el micrófono con EasyEffects; decidir si entran como opcionales del instalador
 - [ ] **Comprobar que se puede teclear** en el campo «Añadir una tarea» del calendario; si no, convertirlo en ventana de capa con foco de teclado
 - [ ] **Red y Bluetooth, fases 2 y 3 (hardware real)**: conectar las pestañas Wi-Fi y Bluetooth a `nmcli` y `bluetoothctl` en lugar de los datos de ejemplo; «Escanear redes» y «Escanear dispositivos»; la ficha de contraseña para las redes con candado; y que el botón de latón encienda y apague de verdad
 - [ ] **Reproductor**: probar el bucle con Spotify real (en Brave se ve atenuado) y la **cola** con la API web de Spotify (MPRIS no la expone)
@@ -339,6 +368,7 @@ Barra «solo texto» con workspaces en números romanos; chip de música siempre
 - [ ] Sacar `ttf-cormorant` de las listas de paquetes y regenerar `pkglist.txt` y `aur-pkglist.txt`
 - [ ] Corregir `tempColor` del panel del tiempo (opcional)
 - [ ] Pasar al tema los colores propios de los paneles (el latón del medallón, el papel de la carátula, los del panel de Pantallas)
+- [ ] Las órdenes `Hyprland.dispatch("workspace N")` de la barra y `hyprctl dispatch focusmonitor` del selector de monitor principal usan el formato antiguo; comprobar que responden y, si no, pasarlas a Lua
 
 **Tema y estética**
 
@@ -356,7 +386,7 @@ Barra «solo texto» con workspaces en números romanos; chip de música siempre
 
 **Repositorio y hardware real**
 
-- [ ] Frecuencia del monitor (165 Hz) y revisión de la escala, ahora desde el panel de Pantallas
+- [ ] Revisión de la escala de los monitores, ahora desde el panel de Pantallas
 - [ ] Probar el Wi-Fi y el Bluetooth (`bluez`, `bluez-utils`) con el panel medallón, y revisar el volumen y el silencio con el rango completo
 - [ ] GNU Stow para enlazar configuraciones (incluidos `zsh/.zshrc` y `zsh/.zprofile`)
 - [ ] Login gráfico (SDDM, greetd con un greeter o uno propio con Quickshell), quitando el bloque de `~/.zprofile`
