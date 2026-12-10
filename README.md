@@ -25,10 +25,11 @@ PikSOn/
     │   └── hyprlock.conf    # Pantalla de bloqueo: fondo desenfocado, hora, fecha y contraseña
     ├── kitty/
     │   └── kitty.conf       # Terminal: tipografía, colores (Pergamino nocturno) y transparencia
-    ├── spotify-launcher.conf # Spotify: arranque con Wayland nativo (nítido en pantallas con escala)
+    ├── spotify-launcher.conf # Spotify: arranque con Wayland nativo (nítido)
     └── quickshell/
         ├── shell.qml        # Punto de entrada
-        ├── Theme.qml        # Tema: colores, tamaños y fuentes (singleton)
+        ├── Theme.qml        # Tema: colores, tamaños (con el factor de escala `k`) y fuentes (singleton)
+        ├── Scaled.qml       # Dibuja los paneles agrandados por el factor `Theme.k`
         ├── Wallpaper.qml    # Fondo de pantalla: una ventana por monitor
         ├── Wallpapers.qml   # Fondos por monitor: lista de imágenes y elección de cada pantalla (singleton)
         ├── wallpaper.jpg    # Imagen del fondo por defecto
@@ -260,9 +261,13 @@ Todo cambio pasa por **Aplicar**, con una **cuenta atrás de 15 segundos** que r
 
 La pestaña **Fondos** de la tuerca deja elegir una imagen distinta para **cada monitor**. El fondo se dibuja en todas las pantallas, con una ventana por monitor. Las imágenes se toman de `~/Pictures/Fondos` (formatos jpg, png y webp): se elige el monitor, se pulsa una miniatura y el fondo cambia. «Predeterminado» devuelve el fondo del repositorio (`wallpaper.jpg`) y «Actualizar lista» vuelve a leer la carpeta. La elección se guarda por nombre de monitor en `~/.local/share/pikson/fondos`, propio de cada equipo. Hyprland ya no dibuja su fondo ni su logo por defecto ni el texto gracioso de abajo (`misc` en `hyprland.lua`).
 
+### Escala: monitores al 100 % e interfaz al 125 %
+
+Los monitores se dejan a **escala 100 %** en Hyprland, de modo que las aplicaciones (sobre todo las de XWayland y los juegos) se dibujan nítidas, sin reescalar. Para que el escritorio no se vea diminuto en pantallas de 1920×1080, la **interfaz de Quickshell se agranda por dentro**: `Theme.qml` define el factor `k` (hoy `1.25`) y `Scaled.qml` dibuja la barra y los paneles a ese tamaño, de modo que el texto y los controles tienen el mismo tamaño que con un 125 % de escala. Para cambiarlo, basta con editar `k` en `Theme.qml`. El selector de escala de la pestaña Pantallas sigue existiendo, pero lo normal es dejarlo en 1.
+
 ### Juegos y Steam
 
-Steam se abre con `Super + Shift + S`. Para que no se vea pixelado con la escala de los monitores (Steam usa XWayland), el atajo lo lanza con `-forcedesktopscaling 1.25` y `hyprland.lua` lleva `xwayland = { force_zero_scaling = true }`; si cambia la escala de sus monitores, hay que ajustar ese valor. Para que funcione hacen falta el repositorio `multilib` y el controlador de 32 bits de la GPU (`lib32-nvidia-utils` en NVIDIA).
+Steam se abre con `Super + Shift + S`. Con los monitores a escala 100 %, Steam (que usa XWayland) se ve nítido sin ajustes: el atajo lanza simplemente `steam`. La línea `xwayland = { force_zero_scaling = true }` sigue en `hyprland.lua`, sin efecto con escala 100 %, y sirve de red de seguridad si se vuelve a subir la escala de algún monitor. Para que Steam funcione hacen falta el repositorio `multilib` y el controlador de 32 bits de la GPU (`lib32-nvidia-utils` en NVIDIA).
 
 - **Proton:** con juegos como Overwatch 2, la mejor opción es **Proton Experimental**. Con *GE-Proton 11-17* hubo diez minutos de pantalla negra, tirones y más de 11 GB de RAM.
 - **Overwatch 2** (Steam → Propiedades → Opciones de lanzamiento), en el monitor central de 165 Hz:
@@ -315,7 +320,7 @@ El gestor de archivos (`Super + E`), con el mismo lenguaje visual que la barra: 
 
 **Hecho hasta ahora**
 
-Barra «solo texto» con workspaces en números romanos; chip de música siempre visible; paneles de música (con letra sincronizada y columna lateral), calendario con agenda, sonido, avisos, tiempo, red (medallón) y menú de apagado; cierre al pulsar fuera; tipografía única; **dock lateral en tarjeta flotante** (ventanas agrupadas por aplicación, bandeja del sistema, iconos monocromos y aparición a la altura del ratón); **tuerca de ajustes con el panel de Pantallas** (esquema a escala, resolución, frecuencia, escala, rotación, arrastre con imán, cuenta atrás de 15 s y guardado permanente en `monitors.lua`, identificar monitores, «colocar junto a» y monitor principal, probados con **4 monitores** en un equipo real); **fondos de pantalla por monitor** desde la pestaña Fondos, sin el fondo ni el logo por defecto de Hyprland; **Thunar** con aspecto de la barra y visor de imágenes `imv`; **pantalla de bloqueo** con `hyprlock` (`Super + L` y botón de la barra); **barra y dock en el monitor principal**; **Spotify** (`Super + S`) con Wayland nativo, nítido en pantallas con escala; **Steam** (`Super + Shift + S`) nítido con `force_zero_scaling`, y **Overwatch 2** funcionando con `gamescope` y Proton Experimental; **`Super + F`** para la pantalla completa; **`install.sh`** con portada, pasos con color y **selector de aplicaciones opcionales** (`--all`, `--minimal`, `--apps`), basado en la versión que ya se probó con éxito en una VM limpia; **PikSOn instalado y funcionando en un equipo real** (NVIDIA RTX 3060, systemd-boot, arranque seguro con `sbctl` y Windows 11 en arranque dual).
+Barra «solo texto» con workspaces en números romanos; chip de música siempre visible; paneles de música (con letra sincronizada y columna lateral), calendario con agenda, sonido, avisos, tiempo, red (medallón) y menú de apagado; cierre al pulsar fuera; tipografía única; **dock lateral en tarjeta flotante** (ventanas agrupadas por aplicación, bandeja del sistema, iconos monocromos y aparición a la altura del ratón); **tuerca de ajustes con el panel de Pantallas** (esquema a escala, resolución, frecuencia, escala, rotación, arrastre con imán, cuenta atrás de 15 s y guardado permanente en `monitors.lua`, identificar monitores, «colocar junto a» y monitor principal, probados con **4 monitores** en un equipo real); **fondos de pantalla por monitor** desde la pestaña Fondos, sin el fondo ni el logo por defecto de Hyprland; **monitores al 100 % con la interfaz agrandada por dentro** (`Theme.k` y `Scaled.qml`); **Thunar** con aspecto de la barra y visor de imágenes `imv`; **pantalla de bloqueo** con `hyprlock` (`Super + L` y botón de la barra); **barra y dock en el monitor principal**; **Spotify** (`Super + S`) con Wayland nativo y nítido; **Steam** (`Super + Shift + S`) nítido con los monitores a escala 100 %, y **Overwatch 2** funcionando con `gamescope` y Proton Experimental; **`Super + F`** para la pantalla completa; **`install.sh`** con portada, pasos con color y **selector de aplicaciones opcionales** (`--all`, `--minimal`, `--apps`), basado en la versión que ya se probó con éxito en una VM limpia; **PikSOn instalado y funcionando en un equipo real** (NVIDIA RTX 3060, systemd-boot, arranque seguro con `sbctl` y Windows 11 en arranque dual).
 
 **Lo más inmediato: pasar a un equipo real**
 
@@ -376,6 +381,7 @@ Barra «solo texto» con workspaces en números romanos; chip de música siempre
 - [ ] Comprobar en `hyprland.lua` las esquinas redondeadas de las ventanas (`rounding`, unos 14 para casar con `Theme.radius`) y la sombra
 - [ ] Una única fuente de colores para Quickshell, kitty, Hyprland, GTK y `hyprlock` (hoy están copiados en cinco sitios)
 - [ ] Desenfoque de las ventanas (es pesado en la VM)
+- [ ] **Escala de la interfaz:** `hyprlock.conf` y kitty no usan `Theme.k`, así que con los monitores al 100 % el texto del bloqueo y del terminal puede verse más pequeño que el de la barra; revisar sus tamaños. Comprobar también que cada panel (calendario, tiempo, red, sonido, avisos, reproductor y letra) se ve bien con `k = 1.25`, y que los selectores de escala del panel de Pantallas no se mezclan con ese factor
 
 **Escritorio**
 
@@ -386,7 +392,6 @@ Barra «solo texto» con workspaces en números romanos; chip de música siempre
 
 **Repositorio y hardware real**
 
-- [ ] Revisión de la escala de los monitores, ahora desde el panel de Pantallas
 - [ ] Probar el Wi-Fi y el Bluetooth (`bluez`, `bluez-utils`) con el panel medallón, y revisar el volumen y el silencio con el rango completo
 - [ ] GNU Stow para enlazar configuraciones (incluidos `zsh/.zshrc` y `zsh/.zprofile`)
 - [ ] Login gráfico (SDDM, greetd con un greeter o uno propio con Quickshell), quitando el bloque de `~/.zprofile`
