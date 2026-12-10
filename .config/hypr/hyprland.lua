@@ -275,7 +275,7 @@ hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("discord"))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
 
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("spotify-launcher"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("steam -forcedesktopscaling 1.25"))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("steam"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)

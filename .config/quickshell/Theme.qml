@@ -27,6 +27,9 @@ Singleton {
     readonly property string fontUi: "JetBrainsMono Nerd Font"
     readonly property string fontIcons: "JetBrainsMono Nerd Font"
 
+    // escala de la barra, los paneles y el dock (1.25 = como con la pantalla al 125%)
+    readonly property real k: 1.25
+
     // tamaños
     readonly property int sizeText: 12
     readonly property int sizeClock: 15

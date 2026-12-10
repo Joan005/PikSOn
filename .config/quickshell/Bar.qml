@@ -14,7 +14,9 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: 36
+    // tamaño: se cambia en Theme.qml (k)
+    readonly property real k: Theme.k
+    implicitHeight: Math.round(36 * root.k)
     color: "transparent"
 
     // estado de la red (net.sh)
@@ -271,7 +273,7 @@ PanelWindow {
     Rectangle {
         anchors.bottom: parent.bottom
         width: parent.width
-        height: 1
+        height: Math.round(1 * root.k)
         color: "#668c6d4f"
     }
 
@@ -279,9 +281,9 @@ PanelWindow {
     Row {
         id: wsRow
         anchors.left: parent.left
-        anchors.leftMargin: 14
+        anchors.leftMargin: Math.round(14 * root.k)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
+        spacing: Math.round(2 * root.k)
 
         Repeater {
             model: [1, 2, 3, 4, 5]
@@ -303,8 +305,8 @@ PanelWindow {
                 readonly property bool exists: obj !== null
                 readonly property bool focused: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === modelData
 
-                width: numeral.implicitWidth + 14
-                height: 28
+                width: numeral.implicitWidth + Math.round(14 * root.k)
+                height: Math.round(28 * root.k)
 
                 Text {
                     id: numeral
@@ -313,17 +315,17 @@ PanelWindow {
                     color: ws.focused || wsArea.containsMouse ? Theme.accent : Theme.fgMuted
                     opacity: ws.exists ? 1 : 0.45
                     font.family: Theme.fontSerif
-                    font.pixelSize: 16
+                    font.pixelSize: Math.round(16 * root.k)
                     font.bold: true
                 }
 
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 2
+                    anchors.bottomMargin: Math.round(2 * root.k)
                     width: numeral.implicitWidth
-                    height: 2
-                    radius: 1
+                    height: Math.round(2 * root.k)
+                    radius: Math.round(1 * root.k)
                     color: Theme.accent
                     visible: ws.focused
                 }
@@ -346,10 +348,10 @@ PanelWindow {
     Rectangle {
         id: sepLeft
         anchors.left: wsRow.right
-        anchors.leftMargin: 10
+        anchors.leftMargin: Math.round(10 * root.k)
         anchors.verticalCenter: parent.verticalCenter
         width: 1
-        height: 14
+        height: Math.round(14 * root.k)
         color: Theme.line
         opacity: 0.5
     }
@@ -358,7 +360,7 @@ PanelWindow {
     Player {
         id: playerChip
         anchors.left: sepLeft.right
-        anchors.leftMargin: 10
+        anchors.leftMargin: Math.round(10 * root.k)
         anchors.verticalCenter: parent.verticalCenter
     }
 
@@ -385,19 +387,19 @@ PanelWindow {
         id: clockBox
         anchors.centerIn: parent
         width: clockRow.implicitWidth
-        height: 28
+        height: Math.round(28 * root.k)
 
         Row {
             id: clockRow
             anchors.centerIn: parent
-            spacing: 9
+            spacing: Math.round(9 * root.k)
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Qt.formatDateTime(clock.date, "ddd d MMM")
                 color: clockArea.containsMouse || root.calOpen ? Theme.accent : Theme.fg
                 font.family: Theme.fontUi
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * root.k)
             }
 
             Text {
@@ -405,7 +407,7 @@ PanelWindow {
                 text: Qt.formatDateTime(clock.date, "HH:mm:ss")
                 color: clockArea.containsMouse || root.calOpen ? Theme.accent : Theme.fg
                 font.family: Theme.fontUi
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * root.k)
                 font.bold: true
             }
         }
@@ -429,19 +431,19 @@ PanelWindow {
     // tiempo, volumen, red, campana y apagado a la derecha
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 14
+        anchors.rightMargin: Math.round(14 * root.k)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 12
+        spacing: Math.round(12 * root.k)
 
         Item {
             id: weatherChip
             width: weatherRow.implicitWidth
-            height: 28
+            height: Math.round(28 * root.k)
 
             Row {
                 id: weatherRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: Math.round(6 * root.k)
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -449,7 +451,7 @@ PanelWindow {
                     color: weatherArea.containsMouse || root.weatherOpen ? Theme.accent : Theme.fg
                     opacity: weather.ready ? 1 : 0.5
                     font.family: Theme.fontIcons
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * root.k)
                 }
 
                 Text {
@@ -457,7 +459,7 @@ PanelWindow {
                     text: weather.ready ? weather.temp.toFixed(1) + "°C" : "--"
                     color: weatherArea.containsMouse || root.weatherOpen ? Theme.accent : Theme.fg
                     font.family: Theme.fontUi
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * root.k)
                 }
             }
 
@@ -472,7 +474,7 @@ PanelWindow {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
-            height: 14
+            height: Math.round(14 * root.k)
             color: Theme.line
             opacity: 0.5
         }
@@ -480,19 +482,19 @@ PanelWindow {
         Item {
             id: volChip
             width: volRow.implicitWidth
-            height: 28
+            height: Math.round(28 * root.k)
 
             Row {
                 id: volRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: Math.round(6 * root.k)
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.volMuted || root.volPercent < 0 ? "\uf026" : "\uf028"
                     color: volArea.containsMouse || root.soundOpen ? Theme.accent : Theme.fg
                     font.family: Theme.fontIcons
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * root.k)
                 }
 
                 Text {
@@ -501,7 +503,7 @@ PanelWindow {
                     text: root.volPercent < 0 ? "--" : (root.volMuted ? "mute" : root.volPercent + "%")
                     color: volArea.containsMouse || root.soundOpen ? Theme.accent : Theme.fg
                     font.family: Theme.fontUi
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * root.k)
                 }
             }
 
@@ -521,7 +523,7 @@ PanelWindow {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
-            height: 14
+            height: Math.round(14 * root.k)
             color: Theme.line
             opacity: 0.5
         }
@@ -529,12 +531,12 @@ PanelWindow {
         Item {
             id: netChip
             width: netRow.implicitWidth
-            height: 28
+            height: Math.round(28 * root.k)
 
             Row {
                 id: netRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: Math.round(6 * root.k)
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -542,7 +544,7 @@ PanelWindow {
                     color: netArea.containsMouse || root.netOpen ? Theme.accent : Theme.fg
                     opacity: root.netType === "none" ? 0.5 : 1
                     font.family: Theme.fontIcons
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * root.k)
                 }
 
                 Text {
@@ -551,7 +553,7 @@ PanelWindow {
                     text: root.netType === "none" ? "Sin red" : root.netIp.split("/")[0]
                     color: netArea.containsMouse || root.netOpen ? Theme.accent : Theme.fg
                     font.family: Theme.fontUi
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * root.k)
                 }
             }
 
@@ -566,15 +568,15 @@ PanelWindow {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
-            height: 14
+            height: Math.round(14 * root.k)
             color: Theme.line
             opacity: 0.5
         }
 
         Item {
             id: bellChip
-            width: bellIcon.implicitWidth + (root.unread > 0 ? bellCount.implicitWidth + 6 : 0)
-            height: 28
+            width: bellIcon.implicitWidth + (root.unread > 0 ? bellCount.implicitWidth + Math.round(6 * root.k) : 0)
+            height: Math.round(28 * root.k)
 
             Text {
                 id: bellIcon
@@ -582,15 +584,15 @@ PanelWindow {
                 text: root.dnd ? "\uf1f6" : "\uf0f3"
                 color: bellArea.containsMouse || root.notifOpen ? Theme.accent : Theme.fg
                 font.family: Theme.fontIcons
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * root.k)
             }
 
             Rectangle {
                 x: bellIcon.implicitWidth - 3
                 y: 5
-                width: 6
-                height: 6
-                radius: 3
+                width: Math.round(6 * root.k)
+                height: Math.round(6 * root.k)
+                radius: Math.round(3 * root.k)
                 color: "#cf5b4a"
                 visible: root.unread > 0 && !root.dnd
             }
@@ -603,7 +605,7 @@ PanelWindow {
                 visible: root.unread > 0
                 color: bellArea.containsMouse || root.notifOpen ? Theme.accent : Theme.fg
                 font.family: Theme.fontUi
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * root.k)
             }
 
             MouseArea {
@@ -617,22 +619,22 @@ PanelWindow {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
-            height: 14
+            height: Math.round(14 * root.k)
             color: Theme.line
             opacity: 0.5
         }
 
         Item {
             id: gearChip
-            width: 22
-            height: 28
+            width: Math.round(22 * root.k)
+            height: Math.round(28 * root.k)
 
             Text {
                 anchors.centerIn: parent
                 text: "\uf013"
                 color: gearArea.containsMouse || root.settingsOpen ? Theme.accent : Theme.fg
                 font.family: Theme.fontIcons
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * root.k)
             }
 
             MouseArea {
@@ -646,22 +648,22 @@ PanelWindow {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
-            height: 14
+            height: Math.round(14 * root.k)
             color: Theme.line
             opacity: 0.5
         }
 
         Item {
             id: powerChip
-            width: 22
-            height: 28
+            width: Math.round(22 * root.k)
+            height: Math.round(28 * root.k)
 
             Text {
                 anchors.centerIn: parent
                 text: "\uf011"
                 color: powerArea.containsMouse || root.powerOpen ? Theme.accent : Theme.fg
                 font.family: Theme.fontIcons
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * root.k)
             }
 
             MouseArea {

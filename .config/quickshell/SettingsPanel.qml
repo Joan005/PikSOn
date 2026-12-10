@@ -7,43 +7,70 @@ PopupWindow {
 
     signal closeRequested()
 
-    implicitWidth: 660
-    implicitHeight: 700
+    implicitWidth: (660) * Theme.k
+
+    implicitHeight: (700) * Theme.k
+
     color: "transparent"
 
     readonly property real stageW: 624
+
     readonly property real stageH: 250
 
     property var mons: []
+
     property int sel: 0
+
     property string pendRes: ""
+
     property string pendRate: ""
+
     property real pendScale: 1.0
+
     property int pendX: 0
+
     property int pendY: 0
+
     property int pendTr: 0
+
     property string status: ""
+
     property bool confirming: false
+
     property string tab: "pantallas"
+
     property bool reverting: false
+
     property bool savePending: false
+
     property int countdown: 15
+
     property var prev: null
+
     property int refIdx: -1
+
     property var lastReq: null
 
     property real fx0: 0
+
     property real fy0: 0
+
     property real ffac: 0.1
 
     onPendTrChanged: recalcFrame()
+
     onPendScaleChanged: recalcFrame()
+
     onPendResChanged: recalcFrame()
 
     readonly property var cur: (sel >= 0 && sel < mons.length) ? mons[sel] : null
+
     readonly property var resOptions: cur ? sortRes(cur.resList) : []
+
     readonly property var rateOptions: (cur && cur.modes[pendRes]) ? cur.modes[pendRes] : []
+
     readonly property var scaleOptions: [1.0, 1.25, 1.5, 1.75, 2.0]
+
     readonly property bool dirty: cur !== null && (pendRes !== cur.w + "x" + cur.h || Math.abs(parseFloat(pendRate) - cur.rate) > 0.5 || Math.abs(pendScale - cur.scale) > 0.001 || pendX !== cur.x || pendY !== cur.y || pendTr !== cur.transform)
 
     function dimsOf(i) {
@@ -225,6 +252,7 @@ PopupWindow {
     }
 
     // Si el monitor elegido pisa a otro, lo empuja fuera por el lado más corto.
+
     function fixOverlap() {
         if (!cur)
             return
@@ -250,6 +278,7 @@ PopupWindow {
     }
 
     // Coloca el monitor elegido pegado a otro, por el lado indicado y centrado en ese borde.
+
     function placeNear(side) {
         if (!cur || refIdx < 0 || refIdx >= mons.length || refIdx === sel)
             return
@@ -361,6 +390,7 @@ PopupWindow {
     }
 
     // Muestra durante unos segundos, sobre cada monitor real, su número y su nombre.
+
     function identify() {
         var list = []
         for (var i = 0; i < mons.length; i++) {
@@ -516,509 +546,512 @@ PopupWindow {
         }
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.bgPopup
-        radius: Theme.radius
-        border.color: Theme.line
-        border.width: 1
-
-        Column {
+    // todo el contenido se dibuja ampliado a Theme.k (ver Theme.qml)
+    Scaled {
+        Rectangle {
             anchors.fill: parent
-            anchors.margins: 18
-            spacing: 12
-
-            Item {
-                width: parent.width
-                height: hdr.implicitHeight
-
-                Column {
-                    id: hdr
-                    anchors.left: parent.left
-                    spacing: 2
-
-                    Text {
-                        text: "Pantallas"
-                        color: Theme.accent
-                        font.family: Theme.fontUi
-                        font.pixelSize: 15
-                        font.bold: true
-                    }
-
-                    Text {
-                        text: panel.mons.length > 1 ? "Elija una pantalla. Arrástrelas o use «Colocar junto a»." : "Elija una pantalla para cambiar su configuración."
-                        color: Theme.fgMuted
-                        font.family: Theme.fontUi
-                        font.pixelSize: 11
-                    }
-                }
-
-                Row {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
-                    visible: panel.mons.length > 0
-
-                    Pill {
-                        label: "Pantallas"
-                        active: panel.tab === "pantallas"
-                        onClicked: panel.tab = "pantallas"
-                    }
-
-                    Pill {
-                        label: "Fondos"
-                        active: panel.tab === "fondos"
-                        onClicked: {
-                            panel.tab = "fondos"
-                            Wallpapers.rescan()
-                        }
-                    }
-
-                    Pill {
-                        visible: panel.cur !== null && panel.tab === "pantallas"
-                        label: panel.isMain(panel.sel) ? "★ Es el principal" : "★ Hacer principal"
-                        active: panel.isMain(panel.sel)
-                        onClicked: if (!panel.isMain(panel.sel)) Principal.setMain(panel.cur.name)
-                    }
-
-                    Pill {
-                        visible: panel.tab === "pantallas"
-                        label: "Identificar"
-                        onClicked: panel.identify()
-                    }
-                }
-            }
-
+            color: Theme.bgPopup
+            radius: Theme.radius
+            border.color: Theme.line
+            border.width: 1
+    
             Column {
-                width: parent.width
+                anchors.fill: parent
+                anchors.margins: 18
                 spacing: 12
-                visible: panel.tab === "pantallas"
-
-            Rectangle {
-                id: stage
-                clip: true
-                width: panel.stageW
-                height: panel.stageH
-                radius: 10
-                color: "#33000000"
-                border.color: Theme.line
-                border.width: 1
-
-                Text {
-                    anchors.centerIn: parent
-                    visible: panel.mons.length === 0
-                    text: "Sin datos de pantallas"
-                    color: Theme.fgMuted
-                    font.family: Theme.fontUi
-                    font.pixelSize: 12
-                }
-
-                Repeater {
-                    model: panel.mons
-
-                    delegate: Rectangle {
-                        id: mon
-                        required property var modelData
-                        required property int index
-                        x: (panel.posOf(mon.index).x - panel.fx0) * panel.ffac
-                        y: (panel.posOf(mon.index).y - panel.fy0) * panel.ffac
-                        width: panel.dimsOf(mon.index).w * panel.ffac
-                        height: panel.dimsOf(mon.index).h * panel.ffac
-                        radius: 4
-                        color: mon.index === panel.sel ? "#33e2b564" : "#808c6c4e"
-                        border.color: mon.index === panel.sel ? Theme.accent : Theme.line
-                        border.width: mon.index === panel.sel ? 2 : 1
-                        z: mon.index === panel.sel ? 2 : 1
-
-                        Column {
-                            anchors.centerIn: parent
-                            spacing: 0
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: String(mon.index + 1)
-                                color: Theme.fg
-                                font.family: Theme.fontUi
-                                font.pixelSize: 16
-                                font.bold: true
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                visible: mon.width > 64
-                                text: mon.modelData.name
-                                color: Theme.fgMuted
-                                font.family: Theme.fontUi
-                                font.pixelSize: 9
-                            }
-                        }
-
+    
+                Item {
+                    width: parent.width
+                    height: hdr.implicitHeight
+    
+                    Column {
+                        id: hdr
+                        anchors.left: parent.left
+                        spacing: 2
+    
                         Text {
-                            visible: panel.isMain(mon.index)
-                            anchors.left: parent.left
-                            anchors.top: parent.top
-                            anchors.margins: 3
-                            text: "★"
+                            text: "Pantallas"
                             color: Theme.accent
                             font.family: Theme.fontUi
-                            font.pixelSize: 12
+                            font.pixelSize: 15
+                            font.bold: true
                         }
-
-                        MouseArea {
-                            id: dragArea
-                            anchors.fill: parent
-                            property real gx: 0
-                            property real gy: 0
-                            onPressed: (mouse) => {
-                                panel.pickMonitor(mon.index)
-                                gx = mouse.x
-                                gy = mouse.y
+    
+                        Text {
+                            text: panel.mons.length > 1 ? "Elija una pantalla. Arrástrelas o use «Colocar junto a»." : "Elija una pantalla para cambiar su configuración."
+                            color: Theme.fgMuted
+                            font.family: Theme.fontUi
+                            font.pixelSize: 11
+                        }
+                    }
+    
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+                        visible: panel.mons.length > 0
+    
+                        Pill {
+                            label: "Pantallas"
+                            active: panel.tab === "pantallas"
+                            onClicked: panel.tab = "pantallas"
+                        }
+    
+                        Pill {
+                            label: "Fondos"
+                            active: panel.tab === "fondos"
+                            onClicked: {
+                                panel.tab = "fondos"
+                                Wallpapers.rescan()
                             }
-                            onPositionChanged: (mouse) => {
-                                if (!dragArea.pressed || panel.mons.length < 2)
-                                    return
-                                var p = dragArea.mapToItem(stage, mouse.x, mouse.y)
-                                panel.pendX = Math.round(panel.fx0 + (p.x - dragArea.gx) / panel.ffac)
-                                panel.pendY = Math.round(panel.fy0 + (p.y - dragArea.gy) / panel.ffac)
-                            }
-                            onReleased: panel.snapSelected()
+                        }
+    
+                        Pill {
+                            visible: panel.cur !== null && panel.tab === "pantallas"
+                            label: panel.isMain(panel.sel) ? "★ Es el principal" : "★ Hacer principal"
+                            active: panel.isMain(panel.sel)
+                            onClicked: if (!panel.isMain(panel.sel)) Principal.setMain(panel.cur.name)
+                        }
+    
+                        Pill {
+                            visible: panel.tab === "pantallas"
+                            label: "Identificar"
+                            onClicked: panel.identify()
                         }
                     }
                 }
-            }
-
-            Text {
-                width: parent.width
-                visible: panel.cur !== null
-                elide: Text.ElideRight
-                text: panel.cur ? (String(panel.sel + 1) + " · " + panel.cur.desc + " · " + panel.cur.name + " · " + panel.cur.w + "×" + panel.cur.h + " @ " + panel.cur.rate.toFixed(0) + " Hz · posición " + panel.pendX + ", " + panel.pendY + (panel.isMain(panel.sel) ? " · ★ principal" : "")) : ""
-                color: Theme.fg
-                font.family: Theme.fontUi
-                font.pixelSize: 11
-            }
-
-            Row {
-                spacing: 8
-                visible: panel.cur !== null && panel.mons.length > 1
-
-                Text {
-                    height: 26
-                    verticalAlignment: Text.AlignVCenter
-                    text: "Colocar junto a"
-                    color: Theme.fgMuted
-                    font.family: Theme.fontUi
-                    font.pixelSize: 11
-                }
-
-                Repeater {
-                    model: panel.mons.length
-
-                    delegate: Pill {
-                        required property int index
-                        visible: index !== panel.sel
-                        label: String(index + 1)
-                        active: panel.refIdx === index
-                        onClicked: panel.refIdx = index
-                    }
-                }
-
-                Text {
-                    height: 26
-                    verticalAlignment: Text.AlignVCenter
-                    text: "·"
-                    color: Theme.fgMuted
-                    font.family: Theme.fontUi
-                    font.pixelSize: 11
-                }
-
-                Pill {
-                    label: "↑ Arriba"
-                    onClicked: panel.placeNear("up")
-                }
-
-                Pill {
-                    label: "↓ Abajo"
-                    onClicked: panel.placeNear("down")
-                }
-
-                Pill {
-                    label: "← Izquierda"
-                    onClicked: panel.placeNear("left")
-                }
-
-                Pill {
-                    label: "→ Derecha"
-                    onClicked: panel.placeNear("right")
-                }
-            }
-
-            Row {
-                width: parent.width
-                spacing: 18
-                visible: panel.cur !== null
-
+    
                 Column {
-                    width: 200
-                    spacing: 6
-
+                    width: parent.width
+                    spacing: 12
+                    visible: panel.tab === "pantallas"
+    
+                Rectangle {
+                    id: stage
+                    clip: true
+                    width: panel.stageW
+                    height: panel.stageH
+                    radius: 10
+                    color: "#33000000"
+                    border.color: Theme.line
+                    border.width: 1
+    
                     Text {
-                        text: "Resolución"
+                        anchors.centerIn: parent
+                        visible: panel.mons.length === 0
+                        text: "Sin datos de pantallas"
                         color: Theme.fgMuted
                         font.family: Theme.fontUi
-                        font.pixelSize: 11
+                        font.pixelSize: 12
                     }
-
-                    ListView {
-                        width: 200
-                        height: 130
-                        clip: true
-                        model: panel.resOptions
-
+    
+                    Repeater {
+                        model: panel.mons
+    
                         delegate: Rectangle {
-                            id: resRow
+                            id: mon
                             required property var modelData
-                            width: ListView.view.width
-                            height: 26
-                            radius: 6
-                            color: panel.pendRes === resRow.modelData ? "#33e2b564" : "transparent"
-
+                            required property int index
+                            x: (panel.posOf(mon.index).x - panel.fx0) * panel.ffac
+                            y: (panel.posOf(mon.index).y - panel.fy0) * panel.ffac
+                            width: panel.dimsOf(mon.index).w * panel.ffac
+                            height: panel.dimsOf(mon.index).h * panel.ffac
+                            radius: 4
+                            color: mon.index === panel.sel ? "#33e2b564" : "#808c6c4e"
+                            border.color: mon.index === panel.sel ? Theme.accent : Theme.line
+                            border.width: mon.index === panel.sel ? 2 : 1
+                            z: mon.index === panel.sel ? 2 : 1
+    
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 0
+    
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: String(mon.index + 1)
+                                    color: Theme.fg
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: 16
+                                    font.bold: true
+                                }
+    
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    visible: mon.width > 64
+                                    text: mon.modelData.name
+                                    color: Theme.fgMuted
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: 9
+                                }
+                            }
+    
                             Text {
-                                anchors.verticalCenter: parent.verticalCenter
+                                visible: panel.isMain(mon.index)
                                 anchors.left: parent.left
-                                anchors.leftMargin: 10
-                                text: resRow.modelData.replace("x", " × ") + (panel.cur && resRow.modelData === panel.cur.w + "x" + panel.cur.h ? "   · actual" : "")
-                                color: panel.pendRes === resRow.modelData ? Theme.accent : Theme.fg
+                                anchors.top: parent.top
+                                anchors.margins: 3
+                                text: "★"
+                                color: Theme.accent
                                 font.family: Theme.fontUi
                                 font.pixelSize: 12
                             }
-
+    
                             MouseArea {
+                                id: dragArea
                                 anchors.fill: parent
-                                onClicked: panel.selectRes(resRow.modelData)
+                                property real gx: 0
+                                property real gy: 0
+                                onPressed: (mouse) => {
+                                    panel.pickMonitor(mon.index)
+                                    gx = mouse.x
+                                    gy = mouse.y
+                                }
+                                onPositionChanged: (mouse) => {
+                                    if (!dragArea.pressed || panel.mons.length < 2)
+                                        return
+                                    var p = dragArea.mapToItem(stage, mouse.x, mouse.y)
+                                    panel.pendX = Math.round(panel.fx0 + (p.x - dragArea.gx) / panel.ffac)
+                                    panel.pendY = Math.round(panel.fy0 + (p.y - dragArea.gy) / panel.ffac)
+                                }
+                                onReleased: panel.snapSelected()
                             }
                         }
                     }
                 }
-
-                Column {
-                    width: parent.width - 218
-                    spacing: 8
-
-                    Text {
-                        text: "Frecuencia"
-                        color: Theme.fgMuted
-                        font.family: Theme.fontUi
-                        font.pixelSize: 11
-                    }
-
-                    Flow {
-                        width: parent.width
-                        spacing: 6
-
-                        Repeater {
-                            model: panel.rateOptions
-
-                            delegate: Pill {
-                                required property var modelData
-                                label: panel.rateLabel(modelData)
-                                active: panel.pendRate === modelData
-                                onClicked: panel.pendRate = modelData
-                            }
-                        }
-                    }
-
-                    Text {
-                        text: "Escala"
-                        color: Theme.fgMuted
-                        font.family: Theme.fontUi
-                        font.pixelSize: 11
-                    }
-
-                    Flow {
-                        width: parent.width
-                        spacing: 6
-
-                        Repeater {
-                            model: panel.scaleOptions
-
-                            delegate: Pill {
-                                required property var modelData
-                                label: Math.round(modelData * 100) + " %"
-                                active: Math.abs(panel.pendScale - modelData) < 0.01
-                                onClicked: panel.pendScale = modelData
-                            }
-                        }
-                    }
-
-                    Text {
-                        text: "Rotación"
-                        color: Theme.fgMuted
-                        font.family: Theme.fontUi
-                        font.pixelSize: 11
-                    }
-
-                    Flow {
-                        width: parent.width
-                        spacing: 6
-
-                        Repeater {
-                            model: [0, 1, 2, 3]
-
-                            delegate: Pill {
-                                required property var modelData
-                                label: (modelData * 90) + "°"
-                                active: panel.pendTr === modelData
-                                onClicked: panel.pendTr = modelData
-                            }
-                        }
-                    }
-                }
-            }
-
-            Row {
-                spacing: 10
-                visible: panel.cur !== null
-
-                Pill {
-                    visible: !panel.confirming
-                    label: "Aplicar"
-                    active: panel.dirty
-                    onClicked: if (panel.dirty) panel.applyChange()
-                }
-
-                Pill {
-                    visible: !panel.confirming && panel.dirty
-                    label: "Descartar"
-                    onClicked: panel.syncSel()
-                }
-
+    
                 Text {
-                    visible: panel.confirming
-                    height: 26
-                    verticalAlignment: Text.AlignVCenter
-                    text: "¿Conservar esta configuración? Se revierte en " + panel.countdown + " s"
+                    width: parent.width
+                    visible: panel.cur !== null
+                    elide: Text.ElideRight
+                    text: panel.cur ? (String(panel.sel + 1) + " · " + panel.cur.desc + " · " + panel.cur.name + " · " + panel.cur.w + "×" + panel.cur.h + " @ " + panel.cur.rate.toFixed(0) + " Hz · posición " + panel.pendX + ", " + panel.pendY + (panel.isMain(panel.sel) ? " · ★ principal" : "")) : ""
                     color: Theme.fg
                     font.family: Theme.fontUi
                     font.pixelSize: 11
                 }
-
-                Pill {
-                    visible: panel.confirming
-                    label: "Revertir"
-                    onClicked: panel.revertNow()
-                }
-
-                Pill {
-                    visible: panel.confirming
-                    label: "Conservar y guardar"
-                    active: true
-                    onClicked: panel.keepNow()
-                }
-            }
-
-            Text {
-                width: parent.width
-                visible: panel.status !== ""
-                wrapMode: Text.WordWrap
-                text: panel.status
-                color: Theme.accent2
-                font.family: Theme.fontUi
-                font.pixelSize: 11
-            }
-
-            }
-
-            Column {
-                width: parent.width
-                spacing: 12
-                visible: panel.tab === "fondos"
-
-                Text {
-                    width: parent.width
-                    wrapMode: Text.WordWrap
-                    text: "Elija una pantalla y después su fondo. Las imágenes se toman de la carpeta ~/Pictures/Fondos: copie allí las que quiera y pulse «Actualizar lista»."
-                    color: Theme.fgMuted
-                    font.family: Theme.fontUi
-                    font.pixelSize: 11
-                }
-
-                Flow {
-                    width: parent.width
-                    spacing: 6
-
+    
+                Row {
+                    spacing: 8
+                    visible: panel.cur !== null && panel.mons.length > 1
+    
+                    Text {
+                        height: 26
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Colocar junto a"
+                        color: Theme.fgMuted
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+    
                     Repeater {
                         model: panel.mons.length
-
+    
                         delegate: Pill {
                             required property int index
-                            label: (index + 1) + "  " + panel.mons[index].name
-                            active: panel.sel === index
-                            onClicked: panel.pickMonitor(index)
+                            visible: index !== panel.sel
+                            label: String(index + 1)
+                            active: panel.refIdx === index
+                            onClicked: panel.refIdx = index
+                        }
+                    }
+    
+                    Text {
+                        height: 26
+                        verticalAlignment: Text.AlignVCenter
+                        text: "·"
+                        color: Theme.fgMuted
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+    
+                    Pill {
+                        label: "↑ Arriba"
+                        onClicked: panel.placeNear("up")
+                    }
+    
+                    Pill {
+                        label: "↓ Abajo"
+                        onClicked: panel.placeNear("down")
+                    }
+    
+                    Pill {
+                        label: "← Izquierda"
+                        onClicked: panel.placeNear("left")
+                    }
+    
+                    Pill {
+                        label: "→ Derecha"
+                        onClicked: panel.placeNear("right")
+                    }
+                }
+    
+                Row {
+                    width: parent.width
+                    spacing: 18
+                    visible: panel.cur !== null
+    
+                    Column {
+                        width: 200
+                        spacing: 6
+    
+                        Text {
+                            text: "Resolución"
+                            color: Theme.fgMuted
+                            font.family: Theme.fontUi
+                            font.pixelSize: 11
+                        }
+    
+                        ListView {
+                            width: 200
+                            height: 130
+                            clip: true
+                            model: panel.resOptions
+    
+                            delegate: Rectangle {
+                                id: resRow
+                                required property var modelData
+                                width: ListView.view.width
+                                height: 26
+                                radius: 6
+                                color: panel.pendRes === resRow.modelData ? "#33e2b564" : "transparent"
+    
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 10
+                                    text: resRow.modelData.replace("x", " × ") + (panel.cur && resRow.modelData === panel.cur.w + "x" + panel.cur.h ? "   · actual" : "")
+                                    color: panel.pendRes === resRow.modelData ? Theme.accent : Theme.fg
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: 12
+                                }
+    
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: panel.selectRes(resRow.modelData)
+                                }
+                            }
+                        }
+                    }
+    
+                    Column {
+                        width: parent.width - 218
+                        spacing: 8
+    
+                        Text {
+                            text: "Frecuencia"
+                            color: Theme.fgMuted
+                            font.family: Theme.fontUi
+                            font.pixelSize: 11
+                        }
+    
+                        Flow {
+                            width: parent.width
+                            spacing: 6
+    
+                            Repeater {
+                                model: panel.rateOptions
+    
+                                delegate: Pill {
+                                    required property var modelData
+                                    label: panel.rateLabel(modelData)
+                                    active: panel.pendRate === modelData
+                                    onClicked: panel.pendRate = modelData
+                                }
+                            }
+                        }
+    
+                        Text {
+                            text: "Escala"
+                            color: Theme.fgMuted
+                            font.family: Theme.fontUi
+                            font.pixelSize: 11
+                        }
+    
+                        Flow {
+                            width: parent.width
+                            spacing: 6
+    
+                            Repeater {
+                                model: panel.scaleOptions
+    
+                                delegate: Pill {
+                                    required property var modelData
+                                    label: Math.round(modelData * 100) + " %"
+                                    active: Math.abs(panel.pendScale - modelData) < 0.01
+                                    onClicked: panel.pendScale = modelData
+                                }
+                            }
+                        }
+    
+                        Text {
+                            text: "Rotación"
+                            color: Theme.fgMuted
+                            font.family: Theme.fontUi
+                            font.pixelSize: 11
+                        }
+    
+                        Flow {
+                            width: parent.width
+                            spacing: 6
+    
+                            Repeater {
+                                model: [0, 1, 2, 3]
+    
+                                delegate: Pill {
+                                    required property var modelData
+                                    label: (modelData * 90) + "°"
+                                    active: panel.pendTr === modelData
+                                    onClicked: panel.pendTr = modelData
+                                }
+                            }
                         }
                     }
                 }
-
+    
                 Row {
-                    spacing: 8
-
+                    spacing: 10
+                    visible: panel.cur !== null
+    
                     Pill {
-                        label: "Predeterminado"
-                        active: panel.cur !== null && !Wallpapers.map[panel.cur.name]
-                        onClicked: if (panel.cur) Wallpapers.setFor(panel.cur.name, "")
+                        visible: !panel.confirming
+                        label: "Aplicar"
+                        active: panel.dirty
+                        onClicked: if (panel.dirty) panel.applyChange()
                     }
-
+    
                     Pill {
-                        label: "Actualizar lista"
-                        onClicked: Wallpapers.rescan()
+                        visible: !panel.confirming && panel.dirty
+                        label: "Descartar"
+                        onClicked: panel.syncSel()
+                    }
+    
+                    Text {
+                        visible: panel.confirming
+                        height: 26
+                        verticalAlignment: Text.AlignVCenter
+                        text: "¿Conservar esta configuración? Se revierte en " + panel.countdown + " s"
+                        color: Theme.fg
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+    
+                    Pill {
+                        visible: panel.confirming
+                        label: "Revertir"
+                        onClicked: panel.revertNow()
+                    }
+    
+                    Pill {
+                        visible: panel.confirming
+                        label: "Conservar y guardar"
+                        active: true
+                        onClicked: panel.keepNow()
                     }
                 }
-
+    
                 Text {
-                    visible: Wallpapers.files.length === 0
                     width: parent.width
+                    visible: panel.status !== ""
                     wrapMode: Text.WordWrap
-                    text: "Todavía no hay imágenes en ~/Pictures/Fondos."
+                    text: panel.status
                     color: Theme.accent2
                     font.family: Theme.fontUi
                     font.pixelSize: 11
                 }
-
-                GridView {
+    
+                }
+    
+                Column {
                     width: parent.width
-                    height: 380
-                    clip: true
-                    cellWidth: 156
-                    cellHeight: 100
-                    model: Wallpapers.files
-
-                    delegate: Item {
-                        id: th
-                        required property var modelData
-                        readonly property bool picked: panel.cur !== null && Wallpapers.map[panel.cur.name] === th.modelData
-                        width: 150
-                        height: 94
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 8
-                            color: "#33000000"
-                            border.color: th.picked ? Theme.accent : Theme.line
-                            border.width: th.picked ? 2 : 1
-
-                            Image {
-                                anchors.fill: parent
-                                anchors.margins: 3
-                                source: "file://" + th.modelData
-                                sourceSize.width: 300
-                                sourceSize.height: 188
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
+                    spacing: 12
+                    visible: panel.tab === "fondos"
+    
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: "Elija una pantalla y después su fondo. Las imágenes se toman de la carpeta ~/Pictures/Fondos: copie allí las que quiera y pulse «Actualizar lista»."
+                        color: Theme.fgMuted
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+    
+                    Flow {
+                        width: parent.width
+                        spacing: 6
+    
+                        Repeater {
+                            model: panel.mons.length
+    
+                            delegate: Pill {
+                                required property int index
+                                label: (index + 1) + "  " + panel.mons[index].name
+                                active: panel.sel === index
+                                onClicked: panel.pickMonitor(index)
                             }
                         }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: if (panel.cur) Wallpapers.setFor(panel.cur.name, th.modelData)
+                    }
+    
+                    Row {
+                        spacing: 8
+    
+                        Pill {
+                            label: "Predeterminado"
+                            active: panel.cur !== null && !Wallpapers.map[panel.cur.name]
+                            onClicked: if (panel.cur) Wallpapers.setFor(panel.cur.name, "")
+                        }
+    
+                        Pill {
+                            label: "Actualizar lista"
+                            onClicked: Wallpapers.rescan()
+                        }
+                    }
+    
+                    Text {
+                        visible: Wallpapers.files.length === 0
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: "Todavía no hay imágenes en ~/Pictures/Fondos."
+                        color: Theme.accent2
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+    
+                    GridView {
+                        width: parent.width
+                        height: 380
+                        clip: true
+                        cellWidth: 156
+                        cellHeight: 100
+                        model: Wallpapers.files
+    
+                        delegate: Item {
+                            id: th
+                            required property var modelData
+                            readonly property bool picked: panel.cur !== null && Wallpapers.map[panel.cur.name] === th.modelData
+                            width: 150
+                            height: 94
+    
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 8
+                                color: "#33000000"
+                                border.color: th.picked ? Theme.accent : Theme.line
+                                border.width: th.picked ? 2 : 1
+    
+                                Image {
+                                    anchors.fill: parent
+                                    anchors.margins: 3
+                                    source: "file://" + th.modelData
+                                    sourceSize.width: 300
+                                    sourceSize.height: 188
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                }
+                            }
+    
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: if (panel.cur) Wallpapers.setFor(panel.cur.name, th.modelData)
+                            }
                         }
                     }
                 }
