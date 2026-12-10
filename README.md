@@ -272,7 +272,9 @@ El gestor de archivos (`Super + E`), con el mismo lenguaje visual que la barra: 
 | `Super + S` | Spotify |
 | `Super + L` | Bloquear la pantalla |
 | `Super + Retroceso` | Cerrar la ventana activa |
+| `Super + ←` `→` `↑` `↓` | Mover el foco entre ventanas |
 | `Super + 1…5` | Ir al escritorio 1…5 |
+| `Super + rueda del ratón` (sin clic) | Cambiar de escritorio |
 | `Super + Shift + 1…5` | Mover la ventana al escritorio 1…5 |
 | `Super + clic izquierdo` y arrastrar | Mover la ventana |
 | `Super + clic izquierdo` mantenido + rueda del ratón | Llevar la ventana agarrada a otro escritorio |
