@@ -24,6 +24,7 @@ PopupWindow {
     property int pendTr: 0
     property string status: ""
     property bool confirming: false
+    property string tab: "pantallas"
     property bool reverting: false
     property bool savePending: false
     property int countdown: 15
@@ -559,18 +560,39 @@ PopupWindow {
                     visible: panel.mons.length > 0
 
                     Pill {
-                        visible: panel.cur !== null
+                        label: "Pantallas"
+                        active: panel.tab === "pantallas"
+                        onClicked: panel.tab = "pantallas"
+                    }
+
+                    Pill {
+                        label: "Fondos"
+                        active: panel.tab === "fondos"
+                        onClicked: {
+                            panel.tab = "fondos"
+                            Wallpapers.rescan()
+                        }
+                    }
+
+                    Pill {
+                        visible: panel.cur !== null && panel.tab === "pantallas"
                         label: panel.isMain(panel.sel) ? "★ Es el principal" : "★ Hacer principal"
                         active: panel.isMain(panel.sel)
                         onClicked: if (!panel.isMain(panel.sel)) Principal.setMain(panel.cur.name)
                     }
 
                     Pill {
+                        visible: panel.tab === "pantallas"
                         label: "Identificar"
                         onClicked: panel.identify()
                     }
                 }
             }
+
+            Column {
+                width: parent.width
+                spacing: 12
+                visible: panel.tab === "pantallas"
 
             Rectangle {
                 id: stage
@@ -902,6 +924,104 @@ PopupWindow {
                 color: Theme.accent2
                 font.family: Theme.fontUi
                 font.pixelSize: 11
+            }
+
+            }
+
+            Column {
+                width: parent.width
+                spacing: 12
+                visible: panel.tab === "fondos"
+
+                Text {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: "Elija una pantalla y después su fondo. Las imágenes se toman de la carpeta ~/Pictures/Fondos: copie allí las que quiera y pulse «Actualizar lista»."
+                    color: Theme.fgMuted
+                    font.family: Theme.fontUi
+                    font.pixelSize: 11
+                }
+
+                Flow {
+                    width: parent.width
+                    spacing: 6
+
+                    Repeater {
+                        model: panel.mons.length
+
+                        delegate: Pill {
+                            required property int index
+                            label: (index + 1) + "  " + panel.mons[index].name
+                            active: panel.sel === index
+                            onClicked: panel.pickMonitor(index)
+                        }
+                    }
+                }
+
+                Row {
+                    spacing: 8
+
+                    Pill {
+                        label: "Predeterminado"
+                        active: panel.cur !== null && !Wallpapers.map[panel.cur.name]
+                        onClicked: if (panel.cur) Wallpapers.setFor(panel.cur.name, "")
+                    }
+
+                    Pill {
+                        label: "Actualizar lista"
+                        onClicked: Wallpapers.rescan()
+                    }
+                }
+
+                Text {
+                    visible: Wallpapers.files.length === 0
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: "Todavía no hay imágenes en ~/Pictures/Fondos."
+                    color: Theme.accent2
+                    font.family: Theme.fontUi
+                    font.pixelSize: 11
+                }
+
+                GridView {
+                    width: parent.width
+                    height: 380
+                    clip: true
+                    cellWidth: 156
+                    cellHeight: 100
+                    model: Wallpapers.files
+
+                    delegate: Item {
+                        id: th
+                        required property var modelData
+                        readonly property bool picked: panel.cur !== null && Wallpapers.map[panel.cur.name] === th.modelData
+                        width: 150
+                        height: 94
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 8
+                            color: "#33000000"
+                            border.color: th.picked ? Theme.accent : Theme.line
+                            border.width: th.picked ? 2 : 1
+
+                            Image {
+                                anchors.fill: parent
+                                anchors.margins: 3
+                                source: "file://" + th.modelData
+                                sourceSize.width: 300
+                                sourceSize.height: 188
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: if (panel.cur) Wallpapers.setFor(panel.cur.name, th.modelData)
+                        }
+                    }
+                }
             }
         }
     }
